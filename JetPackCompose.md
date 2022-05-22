@@ -383,6 +383,20 @@ State Hoisting--> it is a pattern to make it less statefull therefore more reusa
 Stateless composable is a composable that does not hold any private state at all.
 
 
+SideEffects --> Do non compose things in compose code.(network calls)
+
+
+LaunchedEffects()
+rememberCoroutineScope()
+rememberUpdatedStae()
+
+rememberUpdatedState is used when we want to keep an updated reference to a variable in a long-running side-effect without having the side-effect to restart on recomposition
+DisposalEffect()
+sideEffects()--> Called after every successfull recompostion.
+ProduceStae()
+derivedStateOf()
+
+
 
 
 
