@@ -361,6 +361,27 @@ for ((transaction,balance) in transaction.zip(blalnce)){
 
 
 
+State in compose
+
+
+State is any value in an app that can change over time.
+
+State should always be mutated outside the scope of a composable function or in side effects.
+Composables can run frequently and in any order.
+
+@Composable fun CarItem()
+
+For to reusable CartItem() it should recieve recive a quantity from outside , it should not a private quantity .
+
+It means quantity is not own by cartItem--> So cartItem should not mutate the quantity when it interacts with with user.
+It should notify the caller to update its states.
+
+Who is responsible for each item quantities.
+
+State Hoisting--> it is a pattern to make it less statefull therefore more reusable in our app.
+
+Stateless composable is a composable that does not hold any private state at all.
+
 
 
 
