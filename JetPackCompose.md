@@ -184,3 +184,220 @@ implementation of observe Function
   return result.value
  }
 
+
+
+ 
+
+Jepack compose gotchas
+
+1. Something to remember
+
+Find what is the problem with this code ?
+
+@Composable
+
+fun ContactList(
+   contacts:List<Contact>,
+ comparator :Comparator<Contact>,
+modifier:Modifier = Modifier
+){
+   LazyColumn(
+       modifier
+){
+
+   items(contacts.sortedWith(comparator)){contact->
+    ......
+}
+
+}
+  
+}
+
+List will be resorted with recomposition every time
+
+LazyColumn recompose every time when a row appear in the screen 
+because when a new row appears LazyColumn composition scope is invalidated and recompose
+Because our sort is inside the lazyColumn scope it will resorted on every recomposition.
+
+We can use remember function to cache expensive operations and ensure only run when they neded.
+
+
+2.Key Piece
+
+Define a key in lazyColumn by default use position as a key
+This can be very bad performance when items moves in the list, every item after it will also be 
+recompose
+
+Use the key parameter to provide a unique key for each item.
+
+
+3.Deriveing change
+
+Q, Designer ask to add a button to move top of the list when list is being scrolled down.
+
+We can do this easily by reading LazyListState of firstVisibleIndex and based on that we will
+hide or show the button.
+
+But there is catch because lazy list update its LazyListState on every frame of every 
+scroll and we reading LazyListState we are introducing large amount of recomposition 
+that we don’t we need.
+
+For the show button we only need firstVisbleItemIndex changes from to 0
+
+
+compose provide a fun deriveStateOf() will take care of frequently changing list state.
+ And buffer those changes to only the ones we need.
+
+
+4. Procrastination
+
+Designer ask to continously animate the background color between cyan and magenta.
+ This can be done easily
+
+val color by animateColorBetween( Color.Cyan,Color.Magenta)
+Box(Modifier.fillmaxSize().background(color))
+
+Here we ask compose to do much more work than necessary.
+
+First lets understand how compose works.
+
+Composition has three primary phases
+1. Compositoin
+2. Layout
+3. Draw
+
+In the first phase of composition composables function are executed.
+
+This phase creates and updates the content of our application.
+
+
+In the second phase in layout --> Compositon defined by composables is measured 
+and place where it will appear on the screen.
+
+In the third phase actual graphic instruction are issued to draw the content to the canvas.
+
+These three phases are repeated on every frame, if the data does not changes one more phases can
+be skipped.
+
+Since in our case color is changes in every frame composition will occur with every frame.
+
+We are only drawing the background on boxes it would be nice to redraw the box in the new color
+and skipping the composition and layout phases together.
+
+Defer reading state untill you need it.
+
+Val color by animateColorBetween(Color.Cyan,Color.Magenta)
+Box(
+    Modifier
+.fillMaxSize()
+.drawBehind{
+  drawRect(color)
+}
+
+)
+
+In this version we use drawBehind instead of background
+drawBehind takes the function instance that is called during the draw
+phase of compose.
+
+So only the draw will phase need to change when the color changes.
+
+So require only draw phase need to recomposed and allowing compose to skip
+both composition and layout phase.
+
+Recoposition starts at he begining of any compositional function
+
+
+5. Backward write concepts in compose
+
+Very important concepts in jetpack compose.
+
+Lets understand by using this code and what is the problem with this code.
+
+Var  balance by remember{mutableStateOf(0)}
+balance = 0
+for (transaction in transactions){
+      Row{
+         balance += transaction
+       Text(“Transaction :${transaction} Balance : ${balance}”)
+}
+}
+
+Main thread of our application is much busier than expected.
+We expect that main thread shoud be idle as our screen does not changing.
+
+Composition is occuring on every frame and never seems to stop.
+
+
+The problem turns out to be the line to update the balance.
+
+This code violates the core assumption of compoose.
+
+Compose assumes that once a value has been read, it will not changes untill after composition 
+completes.
+
+You should never write to value that has already been read in the compostion.
+
+Writing the data that is alrady being read is what we call a backwards write.
+
+And it violates the core assumption of compose. And might cause recomposition
+to occur on every frame,
+
+
+
+When the composition thinks it is out of date it will shedule a new composition for the next frame.
+
+Better version of a code.
+
+Va balance = remember(transaction){
+  transaction.runningReduce{
+       a,b ->a+b
+}
+}
+
+for ((transaction,balance) in transaction.zip(blalnce)){
+      Text(“Transaction:${transaction} Balance ${balance}”)
+}  
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
