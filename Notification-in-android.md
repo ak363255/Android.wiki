@@ -35,8 +35,7 @@ What is channel in notificatons.
 
 
 //Create notification
-
- fun createNotificationInChannelId2(context:Context){
+fun createNotificationInChannelId2(context:Context){
         val notificationManager = NotificationManagerCompat.from(context)
         //creat intent  action when user click on notification
         val contentIntent = Intent(context,MainActivity::class.java)
@@ -49,7 +48,7 @@ What is channel in notificatons.
             .setContentText("notification 2 Content")
             .setAutoCancel(true)//auto cancel noti when clicked to noti
             .setContentIntent(pendingContentIntent)//when user click on noti
-            .addAction(icon = R.drawable.joker,title = "Toast",pendingActionIntent)
+            .addAction(R.drawable.joker,"Toast",pendingActionIntent)
             .build()
         notificationManager.notify(2,notification)
 
