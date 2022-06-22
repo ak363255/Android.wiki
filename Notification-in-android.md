@@ -35,6 +35,8 @@ What is channel in notificatons.
 
 
 //Create notification
+
+
 fun createNotificationInChannelId2(context:Context){
         val notificationManager = NotificationManagerCompat.from(context)
         //creat intent  action when user click on notification
